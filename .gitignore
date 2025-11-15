@@ -1,0 +1,11 @@
+node_modules
+pnpm-lock.yaml
+.DS_Store
+.turbo
+dist
+coverage
+storybook-static
+.vitepress/cache
+.vitepress/dist
+*.log
+.husky/_/husky.sh.bak

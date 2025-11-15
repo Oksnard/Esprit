@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "preserve",
+    "strict": true,
+    "useDefineForClassFields": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "@esprit/ui": ["./packages/ui/src/index.ts"],
+      "@esprit/ui/*": ["./packages/ui/src/*"],
+      "@esprit/core": ["./packages/core/src/index.ts"],
+      "@esprit/core/*": ["./packages/core/src/*"],
+      "@support/*": ["./apps/support-app/src/*"],
+      "@login/*": ["./apps/login-app/src/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}

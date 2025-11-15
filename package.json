@@ -1,0 +1,51 @@
+{
+  "name": "esprit-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.12.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter support-app dev",
+    "dev:login": "pnpm --filter login-app dev",
+    "dev:all": "pnpm run dev:support-login & pnpm --filter @esprit/ui dev",
+    "dev:support-login": "pnpm --filter support-app dev & pnpm --filter login-app dev",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "storybook": "turbo run storybook --filter=@esprit/ui",
+    "docs": "turbo run docs:dev --filter=@esprit/ui",
+    "ci": "turbo run lint test build",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "19.5.0",
+    "@commitlint/config-conventional": "19.5.0",
+    "@testing-library/vue": "8.1.0",
+    "@eslint/eslintrc": "3.1.0",
+    "@types/node": "22.7.4",
+    "@vitejs/plugin-vue": "5.1.2",
+    "@vue/eslint-config-typescript": "13.0.0",
+    "autoprefixer": "10.4.20",
+    "commitizen": "4.3.1",
+    "eslint": "9.13.0",
+    "eslint-config-prettier": "9.1.0",
+    "eslint-plugin-vue": "9.29.0",
+    "husky": "9.1.7",
+    "lint-staged": "15.2.10",
+    "postcss": "8.4.47",
+    "postcss-html": "1.6.0",
+    "prettier": "3.3.3",
+    "stylelint": "16.9.0",
+    "stylelint-config-standard": "36.0.0",
+    "tailwindcss": "3.4.14",
+    "turbo": "2.1.1",
+    "typescript": "5.6.3",
+    "vite": "5.4.10",
+    "vitest": "2.1.5",
+    "vue": "3.5.12"
+  }
+}

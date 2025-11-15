@@ -1,0 +1,34 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["pnpm-lock.yaml", "tsconfig.base.json"],
+  "tasks": {
+    "dev": {
+      "cache": false
+    },
+    "lint": {
+      "outputs": []
+    },
+    "lint:fix": {
+      "cache": false,
+      "outputs": []
+    },
+    "test": {
+      "outputs": ["coverage/**"]
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "build/**", "storybook-static/**", "docs/.vitepress/dist/**"]
+    },
+    "storybook": {
+      "cache": false
+    },
+    "docs:dev": {
+      "cache": false
+    },
+    "docs:build": {
+      "dependsOn": ["build"],
+      "outputs": ["packages/ui/docs/.vitepress/dist/**"],
+      "cache": true
+    }
+  }
+}
