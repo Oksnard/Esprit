@@ -2,13 +2,13 @@ import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { useAuthStore } from './auth';
 
-const { loginMock } = vi.hoisted(() => ({
-  loginMock: vi.fn().mockResolvedValue({ accessToken: 'token', expiresIn: 3600 })
+const { exchangeMock } = vi.hoisted(() => ({
+  exchangeMock: vi.fn().mockResolvedValue({ accessToken: 'token', expiresIn: 3600 })
 }));
 
 vi.mock('@login/app/providers/api', () => ({
   authService: {
-    login: loginMock
+    exchangeCode: exchangeMock
   }
 }));
 
@@ -34,18 +34,19 @@ describe('auth store', () => {
     });
   });
 
-  it('moves to success state after login', async () => {
+  it('exchanges code and moves to success state', async () => {
     const store = useAuthStore();
-    await store.login('agent@esprit.io', '123456');
+    await store.exchangeCode('otp', 'site');
     expect(store.status).toBe('success');
-    expect(loginMock).toHaveBeenCalled();
+    expect(exchangeMock).toHaveBeenCalledWith({ code: 'otp', channel: 'site' });
   });
 
-  it('sets error on invalid credentials', async () => {
+  it('sets error when exchange fails', async () => {
+    exchangeMock.mockRejectedValueOnce(new Error('invalid code'));
     const store = useAuthStore();
-    await expect(store.login('wrong', 'creds')).rejects.toThrow('Неверный email или пароль');
+    await expect(store.exchangeCode('bad', 'site')).rejects.toThrow('invalid code');
     expect(store.status).toBe('error');
-    expect(store.error).toBe('Неверный email или пароль');
+    expect(store.error).toBe('invalid code');
   });
 
   it('redirects after login using query param', () => {

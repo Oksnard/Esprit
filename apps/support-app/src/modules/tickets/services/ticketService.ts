@@ -8,9 +8,28 @@ export interface Ticket {
   status: 'open' | 'investigating' | 'closed';
 }
 
+export interface TicketMessage {
+  id: string;
+  author: 'agent' | 'customer';
+  body: string;
+  createdAt: string;
+}
+
+export interface CreateTicketPayload {
+  subject: string;
+  priority: Ticket['priority'];
+  message: string;
+}
+
+export interface TicketMessagePayload {
+  body: string;
+  author: 'agent' | 'customer';
+}
+
 const endpoints = {
   list: () => '/tickets',
-  detail: (id: string) => `/tickets/${id}`
+  detail: (id: string) => `/tickets/${id}`,
+  conversation: (id: string) => `/tickets/${id}/conversation`
 };
 
 export const useTicketService = () => {
@@ -23,5 +42,20 @@ export const useTicketService = () => {
 
   const get = (id: string) => api.get<Ticket>(endpoints.detail(id));
 
-  return { list, get };
+  const create = async (payload: CreateTicketPayload) => {
+    const response = await api.post<{ ticket: Ticket }>(endpoints.list(), payload);
+    return response.ticket;
+  };
+
+  const fetchConversation = async (id: string) => {
+    const response = await api.get<{ messages: TicketMessage[] }>(endpoints.conversation(id));
+    return response.messages;
+  };
+
+  const postMessage = async (id: string, payload: TicketMessagePayload) => {
+    const response = await api.post<{ message: TicketMessage }>(endpoints.conversation(id), payload);
+    return response.message;
+  };
+
+  return { list, get, create, fetchConversation, postMessage };
 };

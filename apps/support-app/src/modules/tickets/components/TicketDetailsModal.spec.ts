@@ -1,8 +1,10 @@
 import { render, fireEvent } from '@testing-library/vue';
 import { describe, it, expect, vi } from 'vitest';
 import { nextTick } from 'vue';
+import { createI18n } from 'vue-i18n';
 import TicketDetailsModal from './TicketDetailsModal.vue';
 import type { Ticket } from '../services/ticketService';
+import { ru } from '@support/i18n/locales/ru';
 
 const ticket: Ticket = {
   id: '42',
@@ -12,6 +14,13 @@ const ticket: Ticket = {
   status: 'investigating'
 };
 
+const createTestingI18n = () =>
+  createI18n({
+    legacy: false,
+    locale: 'ru',
+    messages: { ru }
+  });
+
 describe('TicketDetailsModal', () => {
   it('emits resolve request when button clicked', async () => {
     const { getByText, emitted } = render(TicketDetailsModal, {
@@ -19,6 +28,9 @@ describe('TicketDetailsModal', () => {
         ticket,
         isOpen: true,
         'onUpdate:isOpen': vi.fn()
+      },
+      global: {
+        plugins: [createTestingI18n()]
       }
     });
 
@@ -33,6 +45,9 @@ describe('TicketDetailsModal', () => {
         ticket,
         isOpen: true,
         'onUpdate:isOpen': onUpdate
+      },
+      global: {
+        plugins: [createTestingI18n()]
       }
     });
 

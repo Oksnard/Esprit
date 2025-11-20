@@ -66,9 +66,10 @@ describe('installAuthGuard', () => {
     const router = createRouterStub();
     installAuthGuard(router as any);
     router.trigger();
-    expect(locationSetter).toHaveBeenCalledWith(
-      `${appConfig.loginAppUrl}?redirect=${encodeURIComponent(originalLocation.href)}`
-    );
+    const expected = new URL(appConfig.loginAppUrl);
+    expected.searchParams.set('redirect', originalLocation.href);
+    expected.searchParams.set('channel', 'site');
+    expect(locationSetter).toHaveBeenCalledWith(expected.toString());
     expect(nextMock).not.toHaveBeenCalled();
     expect(bootstrapMock).not.toHaveBeenCalled();
   });

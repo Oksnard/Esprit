@@ -2,8 +2,8 @@
   <section aria-live="polite" class="space-y-4">
     <header class="flex items-center justify-between">
       <div>
-        <p class="text-xs uppercase tracking-wide text-slate-400">Очередь</p>
-        <h3 class="text-lg font-semibold text-slate-900">Активные заявки</h3>
+        <p class="text-xs uppercase tracking-wide text-slate-400">{{ t('tickets.queueLabel') }}</p>
+        <h3 class="text-lg font-semibold text-slate-900">{{ t('tickets.queueTitle') }}</h3>
       </div>
     </header>
 
@@ -11,10 +11,10 @@
       {{ error }}
     </Alert>
 
-    <div v-else-if="isLoading" class="text-sm text-slate-500">Загрузка данных…</div>
+    <div v-else-if="isLoading" class="text-sm text-slate-500">{{ t('tickets.loading') }}</div>
 
     <p v-else-if="!hasTickets" class="text-sm text-slate-500">
-      Все обращения обработаны. Обновите список, чтобы проверить новые.
+      {{ t('tickets.empty') }}
     </p>
 
     <ul v-else class="space-y-3">
@@ -43,6 +43,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Button, Alert } from '@esprit/ui';
 import type { Ticket } from '../services/ticketService';
 
@@ -67,17 +68,12 @@ const STATUS_BADGES: Record<Ticket['status'], string> = {
   closed: 'bg-slate-100 text-slate-600'
 };
 
-const STATUS_COPY: Record<Ticket['status'], string> = {
-  open: 'В работе',
-  investigating: 'Разбираемся',
-  closed: 'Закрыта'
-};
-
 const hasTickets = computed(() => props.tickets.length > 0);
+const { t } = useI18n();
 
 const refresh = () => emit('refresh');
 const select = (ticket: Ticket) => emit('select', ticket);
 const badgeClasses = (status: Ticket['status']) =>
   `rounded-full px-3 py-1 text-xs font-semibold uppercase ${STATUS_BADGES[status]}`;
-const statusCopy = (status: Ticket['status']) => STATUS_COPY[status];
+const statusCopy = (status: Ticket['status']) => t(`tickets.statuses.${status}`);
 </script>

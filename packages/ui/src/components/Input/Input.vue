@@ -14,8 +14,15 @@
         @blur="emit('blur', $event)"
         @focus="emit('focus', $event)"
       />
-      <Button v-if="type === 'password'" variant="ghost" size="sm" type="button" class="text-brand-500" @click="togglePassword">
-        {{ showPassword ? 'Скрыть' : 'Показать' }}
+      <Button
+        v-if="type === 'password'"
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="text-brand-500"
+        @click="togglePassword"
+      >
+        {{ showPassword ? props.hidePasswordLabel : props.showPasswordLabel }}
       </Button>
     </div>
     <p v-if="hint && !error" class="text-xs text-slate-500">{{ hint }}</p>
@@ -29,7 +36,9 @@ import Button from '../Button/Button.vue';
 import type { InputProps, InputFieldProps, InputEmits } from './types';
 
 const props = withDefaults(defineProps<InputFieldProps>(), {
-  type: 'text'
+  type: 'text',
+  showPasswordLabel: 'Show',
+  hidePasswordLabel: 'Hide'
 });
 
 const model = defineModel<InputProps['modelValue']>({ default: '' });

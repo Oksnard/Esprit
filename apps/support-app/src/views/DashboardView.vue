@@ -1,5 +1,16 @@
 <template>
   <div class="space-y-8">
+    <header class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
+      <div>
+        <p class="text-sm text-slate-500">{{ t('tickets.queueLabel') }}</p>
+        <h2 class="text-2xl font-semibold text-slate-900">{{ t('tickets.queueTitle') }}</h2>
+      </div>
+      <RouterLink to="/tickets/create" class="inline-flex">
+        <Button type="button">
+          {{ t('tickets.actions.createTicket') }}
+        </Button>
+      </RouterLink>
+    </header>
     <TicketList
       :tickets="tickets"
       :is-loading="isLoading"
@@ -7,27 +18,24 @@
       @refresh="fetchTickets"
       @select="openTicket"
     />
-    <Button @click="macroModal.open">Создать макро</Button>
-    <Modal v-model="macroModalState" title="Новый макро">
-      <p class="text-slate-600">Эта заглушка демонстрирует повторное использование UI-библиотеки.</p>
-      <template #footer>
-        <Button variant="secondary" @click="macroModal.close()">Отмена</Button>
-        <Button @click="macroModal.close()">Сохранить</Button>
-      </template>
-    </Modal>
     <TicketDetailsModal
       v-model:is-open="detailsModalState"
       :ticket="selectedTicket"
       @close="closeDetails"
       @resolve-request="handleResolveRequest"
+      @open-conversation="goToConversation"
     />
-    <Modal v-model="confirmModalState" title="Закрыть заявку?">
+    <Modal v-model="confirmModalState" :title="t('tickets.confirmClose.title')">
       <p class="text-sm text-slate-600">
-        Подтвердите закрытие заявки {{ ticketToResolve?.subject }}. Действие необратимо.
+        {{ t('tickets.confirmClose.body', { subject: ticketToResolve?.subject ?? '—' }) }}
       </p>
       <template #footer>
-        <Button variant="secondary" @click="confirmModal.close()">Отмена</Button>
-        <Button @click="confirmTicket">Закрыть</Button>
+        <Button variant="secondary" @click="confirmModal.close()">
+          {{ t('tickets.confirmClose.cancel') }}
+        </Button>
+        <Button @click="confirmTicket">
+          {{ t('tickets.confirmClose.submit') }}
+        </Button>
       </template>
     </Modal>
   </div>
@@ -37,14 +45,16 @@
 import { ref } from 'vue';
 import { TicketList, TicketDetailsModal, useTickets, type Ticket } from '@support/modules/tickets';
 import { Button, Modal, useModalState } from '@esprit/ui';
+import { RouterLink, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 
+const router = useRouter();
 const { tickets, isLoading, error, fetchTickets } = useTickets();
-const macroModal = useModalState();
-const macroModalState = macroModal.isOpen;
 const detailsModal = useModalState();
 const detailsModalState = detailsModal.isOpen;
 const confirmModal = useModalState();
 const confirmModalState = confirmModal.isOpen;
+const { t } = useI18n();
 
 const selectedTicket = ref<Ticket | null>(null);
 const ticketToResolve = ref<Ticket | null>(null);
@@ -62,6 +72,11 @@ const closeDetails = () => {
 const handleResolveRequest = (ticket: Ticket | null) => {
   ticketToResolve.value = ticket;
   confirmModal.open();
+};
+
+const goToConversation = (ticket: Ticket) => {
+  detailsModal.close();
+  router.push({ name: 'ticket-details', params: { id: ticket.id } });
 };
 
 const confirmTicket = () => {

@@ -19,8 +19,8 @@
 
 ```bash
 pnpm install
-pnpm dev             # support-app (порт 5173)
-pnpm dev:login       # login-app (порт 5174)
+pnpm dev             # support-app (порт 8081)
+pnpm dev:login       # login-app (порт 8080)
 pnpm dev:all         # Storybook + оба приложения (через turbo/pnpm)
 ```
 
@@ -38,12 +38,14 @@ pnpm dev:all         # Storybook + оба приложения (через turbo
 - `VITE_SUPPORT_API_URL`, `VITE_SUPPORT_USE_MOCKS`
 - `VITE_AUTH_API_URL`, `VITE_AUTH_USE_MOCKS`
 - `VITE_LOGIN_APP_URL`, `VITE_SUPPORT_APP_URL` — URL для взаимных редиректов guard'ов
+- `VITE_DEFAULT_LOCALE` — базовая локаль (`en`), переопределяется доменом (`.ru` → `ru`)
+- `VITE_AUTH_PORTAL_URL`, `VITE_AUTH_PORTAL_URL_GAME`, `VITE_ONE_TIME_CODE_PARAM` — конфигурация one-time-code флоу
 
 ## Архитектура
 
 - **Apps**:
-  - `support-app` — модульная структура (`src/modules/tickets/*`), DI-провайдер `installApiClient`, стор `session` с защитой роутов через `installAuthGuard`, UI из `@esprit/ui`.
-  - `login-app` — композиции (`useLoginForm`, `useAuthRedirect`), стор `auth`, гостевой guard, единый `AuthLayout` и re-usable Input/Button/Modal из UI-пакета.
+  - `support-app` — модульная структура (`src/modules/tickets/*`), DI-провайдер `installApiClient`, стор `session` с защитой роутов через `installAuthGuard`, `vue-i18n` с автоопределением языка по домену (`.ru`/`.com`), роуты `/tickets`, `/tickets/:id`, `/tickets/create`, `/tickets/success`, стек модалок для резолва тикетов и общий UI из `@esprit/ui`.
+  - `login-app` — one-time-code композиции (`useOneTimeCode`, `useAuthRedirect`) поверх `AuthService.exchangeCode`, стор `auth`, редирект к защищённым Flask-порталам (`site`/`game`), гостевой guard, `AuthLayout` и re-usable Input/Button/Modal из UI-пакета.
 - **Packages**:
   - `@esprit/ui` — Vite library mode, Tailwind дизайн-токены, Storybook 8 и VitePress документация, Vitest покрытие компонентов и composables.
   - `@esprit/core` — `HttpClient` с интерсепторами + `AuthService`, `TokenManager`, mock fetcher’ы (`createAuthMockFetcher`, `createSupportMockFetcher`) и тесты.

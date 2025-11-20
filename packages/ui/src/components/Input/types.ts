@@ -10,6 +10,8 @@ export interface InputProps {
   disabled?: boolean;
   required?: boolean;
   name?: string;
+  showPasswordLabel?: string;
+  hidePasswordLabel?: string;
 }
 
 export type InputFieldProps = Omit<InputProps, 'modelValue'>;

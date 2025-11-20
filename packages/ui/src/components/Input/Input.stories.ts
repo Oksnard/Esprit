@@ -20,6 +20,8 @@ export const WithError: Story = {
   args: {
     label: 'Пароль',
     type: 'password',
-    error: 'Неверный пароль'
+    error: 'Неверный пароль',
+    showPasswordLabel: 'Показать',
+    hidePasswordLabel: 'Скрыть'
   }
 };

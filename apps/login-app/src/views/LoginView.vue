@@ -1,89 +1,63 @@
 <template>
-  <AuthLayout title="Вход в службу поддержки">
-    <form class="space-y-4" @submit.prevent="handleSubmit">
-      <Input
-        v-model="email"
-        label="Email"
-        type="email"
-        autocomplete="email"
-        placeholder="agent@esprit.io"
-        required
-      />
-      <Input
-        v-model="password"
-        label="Пароль"
-        type="password"
-        autocomplete="current-password"
-        required
-        :error="error"
-      />
-      <div class="flex items-center justify-between text-sm">
-        <label class="flex items-center gap-2 text-slate-500">
-          <input v-model="rememberMe" type="checkbox" class="rounded border-slate-300 text-brand-500 focus:ring-brand-500" />
-          Запомнить меня
-        </label>
-        <Button
-          variant="secondary"
-          size="sm"
-          type="button"
-          class="h-auto bg-transparent px-0 py-0 text-brand-500 hover:bg-transparent hover:text-brand-600 focus-visible:outline-brand-500"
-          @click="openForgotModal"
-        >
-          Забыли пароль?
-        </Button>
-      </div>
-      <Button class="w-full" :is-loading="isPending" type="submit">
-        Войти
-      </Button>
-    </form>
-
-    <Alert v-if="error" class="mt-4" variant="error" dismissible @close="clearError">
-      {{ error }}
-    </Alert>
-
-    <Modal v-model="forgotModalState" title="Восстановление доступа">
+  <AuthLayout title="Безопасный вход">
+    <section class="space-y-4 rounded-2xl border border-slate-200 bg-white/70 p-6">
       <p class="text-sm text-slate-600">
-        Мы отправили ссылку на {{ email }}. Проверьте почту и следуйте инструкции для смены пароля.
+        {{ description }}
       </p>
-      <template #footer>
-        <Button class="w-full" variant="secondary" @click="forgotModal.close()">Понятно</Button>
-      </template>
-    </Modal>
+      <Button class="w-full" :is-loading="isPending" @click="startAuth">
+        {{ cta }}
+      </Button>
+      <Alert v-if="error" variant="error" dismissible @close="clearError">
+        {{ error }}
+      </Alert>
+    </section>
   </AuthLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { Alert, Button, Input, Modal, useModalState } from '@esprit/ui';
+import { computed, onMounted } from 'vue';
+import { Alert, Button } from '@esprit/ui';
 import AuthLayout from '../components/AuthLayout.vue';
-import { tokenManager } from '@login/app/providers/api';
 import { useAuthRedirect } from '../composables/useAuthRedirect';
-import { useLoginForm } from '../composables/useLoginForm';
+import { useOneTimeCode } from '../composables/useOneTimeCode';
+import { useAuthCheck } from '../composables/useAuthCheck';
 
-const { email, password, error, isPending, submit, clearError } = useLoginForm();
-const rememberMe = ref(false);
-const forgotModal = useModalState();
-const forgotModalState = forgotModal.isOpen;
-const openForgotModal = () => forgotModal.open();
 const { go: redirectToSupport } = useAuthRedirect();
+const { error, isPending, startAuth, exchangeIfPresent, clearError, channel } = useOneTimeCode();
+const { check, isGuest } = useAuthCheck();
 
-const handleSubmit = async () => {
-  await submit();
-  if (rememberMe.value) {
-    localStorage.setItem('esprit::remember', email.value);
-  } else {
-    localStorage.removeItem('esprit::remember');
+const description = computed(() => {
+  if (isGuest.value) {
+    return 'Вы вошли как гость. Для полного доступа требуется авторизация.';
   }
-};
+  return channel.value === 'game'
+    ? 'Для входа через мобильную игру мы откроем защищённый портал авторизации.'
+    : 'Мы перенаправим вас на корпоративный портал для подтверждения личности.';
+});
 
-onMounted(() => {
-  const savedEmail = localStorage.getItem('esprit::remember');
-  if (savedEmail) {
-    email.value = savedEmail;
-    rememberMe.value = true;
-  }
-  if (tokenManager.getToken()) {
+const cta = computed(() =>
+  channel.value === 'game' ? 'Войти через портал игры' : 'Перейти к авторизации'
+);
+
+onMounted(async () => {
+  const authCheck = check();
+  
+  // If already authenticated, redirect
+  if (authCheck.authenticated) {
     redirectToSupport();
+    return;
+  }
+  
+  // If guest mode, show message but don't redirect
+  if (authCheck.isGuest) {
+    return;
+  }
+  
+  // Try to exchange one-time code if present
+  try {
+    await exchangeIfPresent();
+  } catch {
+    // store already populated error
   }
 });
 </script>

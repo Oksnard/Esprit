@@ -5,7 +5,7 @@ import { appConfig } from '../config';
 export const tokenManager = new TokenManager();
 
 const httpClient = new HttpClient({
-  baseUrl: appConfig.apiBaseUrl,
+  baseUrl: appConfig.authBaseUrl,
   fetcher: appConfig.useMockApi ? createAuthMockFetcher() : undefined,
   getAccessToken: () => tokenManager.getToken(),
   refreshToken: () => authService.refresh(),

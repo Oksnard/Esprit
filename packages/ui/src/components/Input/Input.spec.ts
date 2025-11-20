@@ -17,7 +17,7 @@ describe('Input', () => {
       props: { label: 'Пароль', type: 'password' }
     });
 
-    const toggleBtn = getByText('Показать');
+    const toggleBtn = getByText('Show');
     await fireEvent.click(toggleBtn);
     expect((getByRole('textbox') as HTMLInputElement).type).toBe('text');
   });
